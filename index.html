@@ -47,7 +47,7 @@
   }
 })();
 </script>
-<title>游戏预约榜 · 2026-11-30</title>
+<title>游戏预约榜 · 2026-12-01</title>
 <style>
   :root {
     --bg:#0f1420; --bg2:#1c2333; --bg3:#243049; --head:#151b2a;
@@ -486,10 +486,10 @@
 
 
 <div class="topnav">
-  <a href="index.html?d=2026-11-30" class="active">📊 预约榜</a>
-  <a href="today.html?d=2026-11-30">🆕 Tap新游日历</a>
-  <a href="cross.html?d=2026-11-30">🔀 跨平台对比</a>
-  <a href="hb.html?d=2026-11-30">🎯 快爆精选</a>
+  <a href="index.html?d=2026-12-01" class="active">📊 预约榜</a>
+  <a href="today.html?d=2026-12-01">🆕 Tap新游日历</a>
+  <a href="cross.html?d=2026-12-01">🔀 跨平台对比</a>
+  <a href="hb.html?d=2026-12-01">🎯 快爆精选</a>
 </div>
 <style>
 .topnav{max-width:1220px;margin:0 auto 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -584,13 +584,32 @@ window.__BOOT__ = function(DATA, ICONS, TESTNEWS, TESTTIMELINE, TESTGANT, PLATFO
 
 
 
-// 大厂集团常见运营主体/品牌别名 -> 命中即归属该大厂标签(与 companies.json 对应)
-const COMPANY_ALIAS = {
-  "腾讯": ["腾讯"], "网易": ["网易", "雷火", "网之易"], "米哈游": ["米哈游", "miHoYo"],
-  "莉莉丝": ["莉莉丝"], "叠纸": ["叠纸", "暖叠"], "鹰角": ["鹰角"], "完美世界": ["完美世界", "完美互娱"],
-  "哔哩哔哩": ["哔哩哔哩", "bilibili", "上海幻电", "哔哩"], "BILIBILI": ["哔哩哔哩", "bilibili", "上海幻电"],
-  "朝夕光年": ["朝夕光年", "字节跳动"], "沐瞳": ["沐瞳", "Moonton"], "库洛": ["库洛", "Kuro"]
-};
+// 大厂集团常见运营主体/品牌别名 -> 命中即归属该大厂标签(唯一数据源: companies.json#alias)
+const COMPANY_ALIAS = {"腾讯": ["腾讯", "深圳市腾讯", "Tencent"], "网易": ["网易", "雷火", "网之易", "NetEase"], "米哈游": ["米哈游", "miHoYo", "Mihoyo"], "哔哩哔哩": ["哔哩哔哩", "bilibili", "BILIBILI", "上海幻电", "哔哩", "B站"], "BILIBILI": ["哔哩哔哩", "bilibili", "上海幻电"], "沐瞳": ["沐瞳", "Moonton"], "朝夕光年": ["朝夕光年", "字节跳动"], "库洛": ["库洛", "Kuro Games"], "完美世界": ["完美世界", "完美互娱"]};
+// 大厂别名误伤否决词(唯一数据源: companies.json#negatives): 字段含这些片段时该别名不命中
+const COMPANY_NEG = {"心动网络": ["零零心动", "心动如初", "让人心动"], "巨人网络": ["光之巨人", "圆梦巨人"], "灵犀互娱": ["保定灵犀", "灵犀游戏工作室"], "哔哩哔哩": ["UP主", "up主", "南瓜酱"], "库洛": ["kuroba", "gurukuro"]};
+// 英文/数字短词整词匹配: 防止 IGG 命中 Edigger 这类子串误伤
+function containsWord(fieldLower, wordLower){
+  if(!wordLower) return false;
+  let i = fieldLower.indexOf(wordLower);
+  const isAlnum = c => !!c && /[a-z0-9]/.test(c);
+  while(i >= 0){
+    const before = i > 0 ? fieldLower[i-1] : '';
+    const after = fieldLower[i+wordLower.length] || '';
+    if(!isAlnum(before) && !isAlnum(after)) return true;
+    i = fieldLower.indexOf(wordLower, i + 1);
+  }
+  return false;
+}
+function aliasHit(field, word, tag){
+  const f = String(field||'').trim().toLowerCase();
+  const w = String(word||'').trim().toLowerCase();
+  if(!f || !w) return false;
+  const negs = COMPANY_NEG[tag] || [];
+  for(const n of negs){ if(n && f.includes(String(n).toLowerCase())) return false; }
+  if(/^[a-z0-9]{1,6}$/.test(w)) return containsWord(f, w);
+  return f.includes(w);
+}
 
 let curPlat = PLATFORMS[0];
 let keyword = '';
@@ -634,20 +653,18 @@ function companyOf(it){
 }
 // 厂商名是否命中某大厂标签(含别名)
 function matchTagName(nameP, tag){
-  const n = String(nameP||'').toLowerCase();
-  const t = String(tag).toLowerCase();
-  const aliases = (COMPANY_ALIAS[tag]||[tag]).map(a=>String(a).toLowerCase());
-  return aliases.some(a=> n.includes(a));
+  const n = String(nameP||'');
+  const aliases = (COMPANY_ALIAS[tag]||[tag]);
+  return aliases.some(a=> aliasHit(n, a, tag));
 }
 // 给定一条记录，返回命中的大厂标签数组(BUILTIN_TAGS 顺序优先, 也匹配自定义标签)
 function bigTagsOf(it){ const r=[]; BUILTIN_TAGS.forEach(tag=>{ if(matchTagName(companyOf(it), tag)) r.push(tag); }); return r; }
 function matchesTag(it, tag){
-  const n = (it.company_full||it.company||it.operator||it.developer||'').toLowerCase();
+  const n = (it.company_full||it.company||it.operator||it.developer||'');
   // 1) 标签本身/别名在厂商名中; 2) 反向: 厂商名含于标签(如标签=公司主体全称)
-  const t = String(tag).toLowerCase();
-  if(n.includes(t)) return true;
-  const aliases = (COMPANY_ALIAS[tag]||[tag]).map(a=>String(a).toLowerCase());
-  return aliases.some(a=> n.includes(a));
+  if(aliasHit(n, tag, tag)) return true;
+  const aliases = (COMPANY_ALIAS[tag]||[tag]);
+  return aliases.some(a=> aliasHit(n, a, tag));
 }
 
 function renderBrief(){
@@ -1581,12 +1598,12 @@ function applyTheme(key){
 // ===== 顶部日期对比条: 选数据日 + 对比日 -> 跳转到 dash-<数据日>_cmp-<对比日>.html =====
 (function initDateSwitch(){
   // 只保留有数据且可靠的日期(2026-09-10 起)
-  const AVAIL_ALL = ["2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"];
+  const AVAIL_ALL = ["2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"];
   const MIN_DATE = '2026-09-10';
   const AVAIL = AVAIL_ALL.filter(d=>d>=MIN_DATE);
   const SET = new Set(AVAIL);
   let SERIES = DATA.date_series || {};
-  const CUR = "2026-11-30";
+  const CUR = "2026-12-01";
   const dPick = document.getElementById('pickData');
   const cPick = document.getElementById('pickCmp');
   const dPop = document.getElementById('calData');
@@ -1764,9 +1781,9 @@ function applyTheme(key){
 };
 (function(){
   var q = new URLSearchParams(location.search);
-  var DATE = q.get('d') || '2026-11-30';
+  var DATE = q.get('d') || '2026-12-01';
   var base = 'data/';
-  window.__DATA_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@02b8bb65725fbc7f72404f17bb6471b56eb0bba7/data/"];
+  window.__DATA_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@fb91b0ed5f2ac1f096d959d78a6804c09ad04265/data/"];
   // 正式版会注入 window.__DATA_BASES__（jsDelivr 固定 commit）；失败自动回退同源
   var CDN_BASES = (window.__DATA_BASES__ || []).slice(0);
   function el(id){ return document.getElementById(id); }
@@ -1804,14 +1821,14 @@ function applyTheme(key){
     }
     return next();
   }
-  loadJSON('core.json?b=1796002676')
+  loadJSON('core.json?b=1796089083')
     .then(function(b){
       var t1 = (performance && performance.now) ? performance.now() : Date.now();
       window.__PERF__.coreMs = Math.round(t1-t0);
       window.__BOOT__(b.DATA, b.ICONS, b.TESTNEWS, b.TESTTIMELINE, b.TESTGANT, b.PLATFORMS, b.BUILTIN_TAGS);
       hideSkel();
       // 后台加载全量历史（不阻塞首屏）
-      loadJSON('series.json?b=1796002676')
+      loadJSON('series.json?b=1796089083')
         .then(function(s){ if(s && window.__setSeries){ window.__setSeries(s); window.__PERF__.seriesDone = true; } })
         .catch(function(e){ console.warn('series load failed', e); });
     })
