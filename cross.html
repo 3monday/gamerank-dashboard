@@ -11,12 +11,12 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   /* ===== 统一细滚动条（深色主题） ===== */
-  *{scrollbar-width:thin;scrollbar-color:rgba(150,172,210,.30) transparent}
-  *::-webkit-scrollbar{width:10px;height:10px}
+  *{scrollbar-width:thin;scrollbar-color:rgba(140,168,214,.38) transparent}
+  *::-webkit-scrollbar{width:11px;height:11px}
   *::-webkit-scrollbar-track{background:transparent}
-  *::-webkit-scrollbar-thumb{background:rgba(150,172,210,.28);border-radius:99px;border:2px solid transparent;background-clip:content-box}
-  *::-webkit-scrollbar-thumb:hover{background:rgba(170,192,230,.52);border:2px solid transparent;background-clip:content-box}
-  *::-webkit-scrollbar-thumb:active{background:rgba(190,210,245,.68);border:2px solid transparent;background-clip:content-box}
+  *::-webkit-scrollbar-thumb{background:rgba(140,168,214,.34);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+  *::-webkit-scrollbar-thumb:hover{background:rgba(160,190,235,.62);border:3px solid transparent;background-clip:content-box}
+  *::-webkit-scrollbar-thumb:active{background:rgba(185,208,245,.78);border:3px solid transparent;background-clip:content-box}
   *::-webkit-scrollbar-corner{background:transparent}
   *::-webkit-scrollbar-button{display:none;width:0;height:0}
   body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1200px 500px at 15% -8%,#1b2a4a 0%,var(--bg) 55%);color:var(--tx);padding:24px 18px 80px;min-height:100vh;}
@@ -251,9 +251,9 @@
 const COLORS = {
   '4399游戏盒': '#22c55e',   // 绿
   '好游快爆':   '#a3e635',   // 柠檬绿（原 #15803d 在深色底上几乎看不清）
-  'TapTap预约': '#7dd3fc',   // 浅蓝
+  'TapTap预约': '#38bdf8',   // 亮蓝
   'B站游戏':    '#f472b6',   // 粉红
-  '233乐园':    '#f87171'    // 红（原 #b91c1c 同样偏暗）
+  '233乐园':    '#fb923c'    // 橙（原 #b91c1c 偏暗，且与粉色难分）
 };
 const ORDER = ['4399游戏盒','TapTap预约','好游快爆','B站游戏','233乐园'];
 const IC_COLORS=['#3b82f6','#f87171','#fb923c','#a78bfa','#34d399','#14b8a6'];
