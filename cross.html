@@ -105,6 +105,8 @@
   table.ov{min-width:980px;font-size:13px}
   table.ov th,table.ov td{padding:8px 10px;border-bottom:1px solid rgba(43,58,88,.7)}
   table.ov thead th{position:sticky;top:0;background:#1e2a45;z-index:5;text-align:center;font-size:12.5px;font-weight:600;letter-spacing:.2px;padding:10px 8px;border-bottom:1px solid var(--line);box-shadow:0 6px 12px -8px rgba(0,0,0,.75)}
+  /* 表头也带同一根导引线，跟下面格子接成一条 */
+  table.ov thead th[style*="--plc"]{box-shadow:0 6px 12px -8px rgba(0,0,0,.75),inset 2px 0 0 0 rgba(var(--plc),.9)}
   table.ov thead th:hover{background:#243152}
   table.ov thead th .hdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle;opacity:.9}
   table.ov thead th:first-child{text-align:left}
@@ -120,6 +122,14 @@
   .ov-rk{font-size:11px;color:var(--amber);margin-top:1px}
   .ov-g{font-size:11px;margin-top:1px}
   .ov-miss{color:#55638033;font-size:12px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 6px,transparent 6px 12px)}
+  /* 平台列导引线：每格左侧 2px 色条，整列连成一条，顺着表头圆点垂下来 */
+  table.ov td.ovd{box-shadow:inset 2px 0 0 0 rgba(var(--plc),.62)}
+  table.ov td.ov-miss{box-shadow:inset 2px 0 0 0 rgba(var(--plc),.30)}
+  table.ov td.ovd.hc{background-image:linear-gradient(rgba(255,255,255,.075),rgba(255,255,255,.075));box-shadow:inset 2px 0 0 0 rgba(var(--plc),1)}
+  table.ov td.ov-miss.hc{background-image:linear-gradient(rgba(var(--plc),.10),rgba(var(--plc),.10));box-shadow:inset 2px 0 0 0 rgba(var(--plc),.45)}
+  /* 列高亮时表头同步亮起 + 底部色条 */
+  table.ov thead th.hc{background:#243152;box-shadow:0 6px 12px -8px rgba(0,0,0,.75),inset 2px 0 0 0 rgba(var(--plc),1),inset 0 -2px 0 0 rgba(var(--plc),.95)}
+  table.ov thead th.hc .hdot{opacity:1;box-shadow:0 0 0 2px rgba(var(--plc),.28)}
   .ov-miss>span{display:inline-block;color:#5a688a}
   .nv{display:inline-block;padding:1px 7px;border-radius:7px;background:rgba(59,130,246,.16);color:#9dc0ff;font-size:11px}
 
@@ -256,6 +266,9 @@ const COLORS = {
   '233乐园':    '#fb923c'    // 橙（原 #b91c1c 偏暗，且与粉色难分）
 };
 const ORDER = ['4399游戏盒','TapTap预约','好游快爆','B站游戏','233乐园'];
+/* 平台色 → "r,g,b"，给总览格子左侧导引线用（rgba(var(--plc),α)） */
+const OV_RGB = {};
+Object.keys(COLORS).forEach(k=>{const n=parseInt(COLORS[k].slice(1),16);OV_RGB[k]=[(n>>16)&255,(n>>8)&255,n&255].join(',');});
 const IC_COLORS=['#3b82f6','#f87171','#fb923c','#a78bfa','#34d399','#14b8a6'];
 let DATA = [], META = {};
 let cur = -1, rangeDays = 30, baseDate = '', isCustom = false;
@@ -576,13 +589,14 @@ function setSort(key){
 /* ================= 全平台总览 ================= */
 function ovCell(g, p, maxByPlat){
   const pf=g.platforms[p];
-  if(!pf) return `<td class="ov-miss"><span>未收录</span></td>`;
+  const plc=OV_RGB[p]||'136,136,136';
+  if(!pf) return `<td class="ov-miss" style="--plc:${plc}"><span>未收录</span></td>`;
   const s=snapAt(pf.series, baseDate);
-  if(!s||s.r==null) return `<td class="ov-miss"><span>无数据</span></td>`;
+  if(!s||s.r==null) return `<td class="ov-miss" style="--plc:${plc}"><span>无数据</span></td>`;
   const g7=gain(pf.series, baseDate, 7);
   const mx=maxByPlat[p]||1;
   const a=0.05+0.30*Math.min(1, Math.sqrt((s.r||0)/mx));
-  return `<td style="background:rgba(59,130,246,${a.toFixed(3)})">
+  return `<td class="ovd" style="--plc:${plc};background-color:rgba(59,130,246,${a.toFixed(3)})">
     <div class="ov-v">${fmt(s.r)}</div>
     <div class="ov-rk">#${s.rk??'-'}</div>
     ${g7!=null?`<div class="ov-g ${cls(g7)}">${fmtDelta(g7)}</div>`:'<div class="ov-g flat">-</div>'}
@@ -636,7 +650,7 @@ function renderOverview(){
   ORDER.forEach(p=>{ let m=0; DATA.forEach(g=>{ const s=snapAt((g.platforms[p]||{}).series||[],baseDate); if(s&&s.r!=null&&s.r>m) m=s.r; }); maxByPlat[p]=m||1; });
 
   const rows=ovRows();
-  const ths = ORDER.map(p=>`<th onclick="setOvSort('${p}')"><span class="hdot" style="background:${COLORS[p]}"></span>${p}${ovSort===p?'<span class="arrow">'+(ovDir<0?'▼':'▲')+'</span>':''}</th>`).join('');
+  const ths = ORDER.map(p=>`<th style="--plc:${OV_RGB[p]||'136,136,136'}" onclick="setOvSort('${p}')"><span class="hdot" style="background:${COLORS[p]}"></span>${p}${ovSort===p?'<span class="arrow">'+(ovDir<0?'▼':'▲')+'</span>':''}</th>`).join('');
   let tbody='';
   rows.forEach(g=>{
     tbody+=`<tr onclick="pick(${DATA.indexOf(g)})">
@@ -668,6 +682,7 @@ function renderOverview(){
       </table>
     </div>
     <div class="note"><b>读法</b>：每格 = 该平台 ${baseDate} 的预约量（大字）· 排名（#小字）· 7日增长（底部）；蓝底越深该平台量越大。
+      每列左侧的<b>彩色竖条</b>对应该平台（颜色同表头圆点），鼠标移到任一格会整列高亮。
       <b>未收录</b> = 该平台榜单里没有这款（不等于 0 预约）。共 ${rows.length} 款在表内。</div>`;
 
   /* 横向滚动时给首列加投影（仅提示，不影响功能） */
@@ -676,6 +691,29 @@ function renderOverview(){
     const upd=()=>ovw.classList.toggle('sx', ovw.scrollLeft>2);
     ovw.addEventListener('scroll',upd,{passive:true});
     upd();
+  }
+
+  /* 悬停整列高亮：指哪列亮哪列，表头同步亮起 */
+  const tbl=P.querySelector('table.ov');
+  if(tbl){
+    let lastCol=-1;
+    const clear=()=>{
+      tbl.querySelectorAll('.hc').forEach(el=>el.classList.remove('hc'));
+      lastCol=-1;
+    };
+    tbl.addEventListener('mouseover',e=>{
+      const cell=e.target.closest('td,th');
+      if(!cell||!tbl.contains(cell)) return clear();
+      const idx=cell.cellIndex;
+      if(idx<1||idx>5) return clear();          // 首列（游戏名）不高亮
+      if(idx===lastCol) return;
+      clear();
+      lastCol=idx;
+      tbl.querySelectorAll('tr').forEach(tr=>{
+        const c=tr.children[idx]; if(c) c.classList.add('hc');
+      });
+    });
+    tbl.addEventListener('mouseleave',clear);
   }
 }
 function setOvSort(k){ if(ovSort===k) ovDir=-ovDir; else { ovSort=k; ovDir=-1; } renderOverview(); }
