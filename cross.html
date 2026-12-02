@@ -113,20 +113,12 @@
   table.ov thead th:first-child{position:sticky;left:0;z-index:6;background:#1e2a45}
   table.ov thead th:first-child:hover{background:#243152}
   table.ov tbody tr:hover td.gm{background:#151f36}
-  table.ov tbody tr:hover{background:rgba(255,255,255,.05);cursor:pointer}
-  /* 彩色格子本身有底色，行 hover 用提亮代替背景色 */
-  table.ov tbody tr:hover td[style]{filter:brightness(1.18) saturate(1.05)}
+  table.ov tbody tr:hover{background:rgba(59,130,246,.09);cursor:pointer}
   .gm-name{display:flex;align-items:center;gap:9px;max-width:230px}
   .gm-name .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-  .ov-v{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  .ov-v{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
   .ov-rk{font-size:11px;color:var(--amber);margin-top:1px}
   .ov-g{font-size:11px;margin-top:1px}
-  /* 彩色格子上文字提亮，避免与底色融在一起 */
-  table.ov td[style] .ov-rk{color:#ffe08a;text-shadow:0 1px 2px rgba(0,0,0,.65)}
-  table.ov td[style] .ov-g{display:inline-block;padding:0 5px;border-radius:5px;background:rgba(6,12,24,.45);text-shadow:none}
-  table.ov td[style] .ov-g.up{color:#86efac}
-  table.ov td[style] .ov-g.down{color:#fca5a5}
-  table.ov td[style] .ov-g.flat{color:#cbd5e1}
   .ov-miss{color:#55638033;font-size:12px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 6px,transparent 6px 12px)}
   .ov-miss>span{display:inline-block;color:#5a688a}
   .nv{display:inline-block;padding:1px 7px;border-radius:7px;background:rgba(59,130,246,.16);color:#9dc0ff;font-size:11px}
@@ -257,26 +249,12 @@
 
 <script>
 const COLORS = {
-  '4399游戏盒': '#4ade80',   // 浅绿（用户指定）
-  'TapTap预约': '#38bdf8',   // 天蓝
-  '好游快爆':   '#10b981',   // 深绿
-  'B站游戏':    '#f472b6',   // 粉
-  '233乐园':    '#f87171'    // 红
+  '4399游戏盒': '#22c55e',   // 绿
+  '好游快爆':   '#a3e635',   // 柠檬绿（原 #15803d 在深色底上几乎看不清）
+  'TapTap预约': '#38bdf8',   // 亮蓝
+  'B站游戏':    '#f472b6',   // 粉红
+  '233乐园':    '#fb923c'    // 橙（原 #b91c1c 偏暗，且与粉色难分）
 };
-/* 总览格子：统一用 HSL，只换色相；亮/饱和度曲线统一，保证五列亮度均衡 */
-const OV_TINT = {
-  '4399游戏盒': {h:130, s0:38, s1:46, l0:17, l1:34},  // 浅绿（偏黄）
-  'TapTap预约': {h:199, s0:48, s1:62, l0:16, l1:41},  // 天蓝
-  '好游快爆':   {h:170, s0:44, s1:54, l0:12, l1:27},  // 深墨绿（偏蓝）
-  'B站游戏':    {h:330, s0:40, s1:54, l0:17, l1:46},  // 粉
-  '233乐园':    {h:355, s0:42, s1:56, l0:17, l1:46}   // 红
-};
-function ovBg(p, r, mx){
-  const t=OV_TINT[p]||{h:210,s0:45,s1:60,l0:16,l1:40};
-  const k=Math.min(1, Math.sqrt((r||0)/(mx||1)));
-  const s=t.s0+(t.s1-t.s0)*k, l=t.l0+(t.l1-t.l0)*k;
-  return `linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.07)),hsl(${t.h} ${s.toFixed(1)}% ${l.toFixed(1)}%)`;
-}
 const ORDER = ['4399游戏盒','TapTap预约','好游快爆','B站游戏','233乐园'];
 const IC_COLORS=['#3b82f6','#f87171','#fb923c','#a78bfa','#34d399','#14b8a6'];
 let DATA = [], META = {};
@@ -603,7 +581,8 @@ function ovCell(g, p, maxByPlat){
   if(!s||s.r==null) return `<td class="ov-miss"><span>无数据</span></td>`;
   const g7=gain(pf.series, baseDate, 7);
   const mx=maxByPlat[p]||1;
-  return `<td style="background:${ovBg(p, s.r, mx)}">
+  const a=0.05+0.30*Math.min(1, Math.sqrt((s.r||0)/mx));
+  return `<td style="background:rgba(59,130,246,${a.toFixed(3)})">
     <div class="ov-v">${fmt(s.r)}</div>
     <div class="ov-rk">#${s.rk??'-'}</div>
     ${g7!=null?`<div class="ov-g ${cls(g7)}">${fmtDelta(g7)}</div>`:'<div class="ov-g flat">-</div>'}
