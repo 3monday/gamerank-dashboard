@@ -84,10 +84,11 @@
   .chip{padding:6px 13px;font-size:13px;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--tx2);cursor:pointer}
   .chip:hover{color:var(--tx);border-color:var(--accent)}
   .chip.on{background:rgba(59,130,246,.18);border-color:var(--accent);color:#cfe0ff;font-weight:600}
-  .ovwrap{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:0;overflow:auto;max-height:none}
+  /* 表格内滚动：写成固定高度的滚动容器，thead 的 sticky 才真正生效 */
+  .ovwrap{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:0;overflow:auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
   table.ov{min-width:980px;font-size:13px}
   table.ov th,table.ov td{padding:8px 10px;border-bottom:1px solid rgba(43,58,88,.7)}
-  table.ov thead th{position:sticky;top:0;background:var(--card2);z-index:5;text-align:center;font-size:12.5px;padding:10px 8px;border-bottom:1px solid var(--line)}
+  table.ov thead th{position:sticky;top:0;background:var(--card2);z-index:5;text-align:center;font-size:12.5px;padding:10px 8px;border-bottom:1px solid var(--line);box-shadow:0 6px 12px -8px rgba(0,0,0,.75)}
   table.ov thead th:first-child{text-align:left}
   table.ov td{text-align:center;vertical-align:middle}
   table.ov td.gm{text-align:left;position:sticky;left:0;z-index:3;background:var(--card2)}
