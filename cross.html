@@ -171,6 +171,8 @@
     background:rgba(255,255,255,.03);color:var(--tx2);white-space:nowrap}
   .gonetag:hover{color:var(--tx);border-color:rgba(59,130,246,.55);background:rgba(59,130,246,.10)}
   .gonetag i{font-style:normal;opacity:.55;margin-left:5px;font-size:11px}
+  /* 数字停在旧日期的格子：明确标出「停更 MM-DD」, 避免被当成基准日数据 */
+  .ov-stale{margin-top:3px;font-size:10px;line-height:1.4;color:#f0a24b;opacity:.9;letter-spacing:.2px}
   .note b{color:var(--amber)}
   .empty{color:var(--tx2);font-size:14px;padding:24px;text-align:center}
   .autosum{background:linear-gradient(90deg,rgba(59,130,246,.14),rgba(59,130,246,.04));border:1px solid rgba(59,130,246,.32);border-radius:12px;padding:11px 15px;font-size:13.5px;line-height:1.7;color:var(--tx);margin:0 0 14px}
@@ -608,10 +610,14 @@ function ovCell(g, p, maxByPlat){
   const g7=gain(pf.series, baseDate, 7);
   const mx=maxByPlat[p]||1;
   const a=0.05+0.30*Math.min(1, Math.sqrt((s.r||0)/mx));
+  // 2026-12-03: snapAt 会回退到「基准日之前最后一个快照」, 于是掉榜的游戏会把旧数字
+  // 当成今天的数据展示。这里把非基准日的快照明确标出来, 避免误读成今天。
+  const stale = s.d !== baseDate;
   return `<td class="ovd" style="--plc:${plc};background-color:rgba(59,130,246,${a.toFixed(3)})">
     <div class="ov-v">${fmt(s.r)}</div>
     <div class="ov-rk">#${s.rk??'-'}</div>
     ${g7!=null?`<div class="ov-g ${cls(g7)}">${fmtDelta(g7)}</div>`:'<div class="ov-g flat">-</div>'}
+    ${stale?`<div class="ov-stale">停更 ${s.d.slice(5)}</div>`:''}
   </td>`;
 }
 
