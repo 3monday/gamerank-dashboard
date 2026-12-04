@@ -140,8 +140,10 @@ body.theme-paper{
   --title:#2a2a23; --amber:#a8701a;
   --accent:#5b7f9e; --accent-hi:#49708f; --link:#3d6492;
   --release:#2f7d55; --test:#a8701a; --reserve:#2b7fa0; --other:#6d7a8a; --workshop:#7a5fc0;
-  --pos:#35855b; --neg:#c05040; --warn:#b8842a;
+  --pos:#35855b; --neg:#c05040; --zero:#a49e91; --na:#b8b2a5;
+  --warn:#b8842a; --warn-txt:#a8751c; --onamber:#fffdf6; --bc-bg:#d5cfc1;
 }
+body.theme-paper .bc{color:#3b3b35}
 /* 纸面下把「写死的深色块」掰回浅色 */
 body.theme-paper .toolbar,
 body.theme-paper .card,
@@ -229,8 +231,10 @@ body.theme-graphite{
   --title:#f7fbfe; --amber:#f2c14e;
   --accent:#2fd4c0; --accent-hi:#5ce6d2; --link:#4fd8c6;
   --release:#3dd68a; --test:#f2c14e; --reserve:#4fd8c6; --other:#6b7780; --workshop:#a98bf0;
-  --pos:#3dd68a; --neg:#ff5d6c; --warn:#f2c14e;
+  --pos:#3dd68a; --neg:#ff5d6c; --zero:#4a5159; --na:#343b41;
+  --warn:#f2c14e; --warn-txt:#ffd566; --onamber:#241d08; --bc-bg:#1d3a3a;
 }
+body.theme-graphite .bc{color:#bfe9e2}
 body.theme-graphite .toolbar,
 body.theme-graphite .card,
 body.theme-graphite .datebar,
@@ -476,7 +480,7 @@ function setupDates(){
   }
 }
 
-let VER = '20261204144715';
+let VER = '20261204163005';
 async function loadData(){
   try{
     const r = await fetch(`data/${curDate}/hb_today.json?v=${VER}`, {cache:'no-cache'});
