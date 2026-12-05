@@ -680,7 +680,7 @@ window.__BOOT__ = function(DATA, ICONS, TESTNEWS, TESTTIMELINE, TESTGANT, PLATFO
 
 
 // 大厂集团常见运营主体/品牌别名 -> 命中即归属该大厂标签(唯一数据源: companies.json#alias)
-const COMPANY_ALIAS = {"腾讯": ["腾讯", "深圳市腾讯", "Tencent"], "网易": ["网易", "雷火", "网之易", "NetEase"], "米哈游": ["米哈游", "miHoYo", "Mihoyo"], "哔哩哔哩": ["哔哩哔哩", "bilibili", "BILIBILI", "上海幻电", "哔哩", "B站"], "BILIBILI": ["哔哩哔哩", "bilibili", "上海幻电"], "沐瞳": ["沐瞳", "Moonton"], "朝夕光年": ["朝夕光年", "字节跳动"], "库洛": ["库洛", "Kuro Games"], "完美世界": ["完美世界", "完美世界互娱"], "雷霆游戏": ["雷霆游戏", "雷霆信息技术"]};
+const COMPANY_ALIAS = {"腾讯": ["腾讯", "深圳市腾讯", "Tencent"], "网易": ["网易", "雷火", "网之易", "NetEase"], "米哈游": ["米哈游", "miHoYo", "Mihoyo"], "哔哩哔哩": ["哔哩哔哩", "bilibili", "BILIBILI", "上海幻电", "哔哩", "B站"], "BILIBILI": ["哔哩哔哩", "bilibili", "上海幻电"], "沐瞳": ["沐瞳", "Moonton"], "朝夕光年": ["朝夕光年", "字节跳动"], "库洛": ["库洛", "Kuro Games"], "完美世界": ["完美世界", "完美世界游戏"], "雷霆游戏": ["雷霆游戏", "雷霆信息技术"]};
 // 大厂别名误伤否决词(唯一数据源: companies.json#negatives): 字段含这些片段时该别名不命中
 const COMPANY_NEG = {"心动网络": ["零零心动", "心动如初", "让人心动"], "巨人网络": ["光之巨人", "圆梦巨人"], "灵犀互娱": ["保定灵犀", "灵犀游戏工作室"], "哔哩哔哩": ["UP主", "up主", "南瓜酱"], "库洛": ["kuroba", "gurukuro"], "雷霆游戏": ["雷霆半月斩"]};
 // 英文/数字短词整词匹配: 防止 IGG 命中 Edigger 这类子串误伤
@@ -1848,7 +1848,7 @@ backtop.onclick = ()=>window.scrollTo({top:0, behavior:'smooth'});
   var q = new URLSearchParams(location.search);
   var DATE = q.get('d') || '2026-12-05';
   var base = 'data/';
-  window.__DATA_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@2190af6dd0545052f9ee8e8d3fa3bf560c6718d2/data/"];
+  window.__DATA_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@c89ff6121ad8f904e4aff03fda9582faa70628eb/data/"];
   // 正式版会注入 window.__DATA_BASES__（jsDelivr 固定 commit）；失败自动回退同源
   var CDN_BASES = (window.__DATA_BASES__ || []).slice(0);
   function el(id){ return document.getElementById(id); }
@@ -1886,14 +1886,14 @@ backtop.onclick = ()=>window.scrollTo({top:0, behavior:'smooth'});
     }
     return next();
   }
-  loadJSON('core.json?b=1796440264')
+  loadJSON('core.json?b=1796441795')
     .then(function(b){
       var t1 = (performance && performance.now) ? performance.now() : Date.now();
       window.__PERF__.coreMs = Math.round(t1-t0);
       window.__BOOT__(b.DATA, b.ICONS, b.TESTNEWS, b.TESTTIMELINE, b.TESTGANT, b.PLATFORMS, b.BUILTIN_TAGS);
       hideSkel();
       // 后台加载全量历史（不阻塞首屏）
-      loadJSON('series.json?b=1796440264')
+      loadJSON('series.json?b=1796441795')
         .then(function(s){ if(s && window.__setSeries){ window.__setSeries(s); window.__PERF__.seriesDone = true; } })
         .catch(function(e){ console.warn('series load failed', e); });
     })
