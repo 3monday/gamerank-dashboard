@@ -300,6 +300,7 @@ body.theme-graphite .chip.on[data-cat]{background:linear-gradient(180deg,#37e3cd
 </script>
 </head>
 <body>
+<script>window.__CDN_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@717f990ecdb9c932f4e0e793fd34d59a59d6ca32/"];</script>
 <div class="topnav">
   <a href="index.html?d=2026-12-05" id="navDash">📊 预约榜</a>
   <a href="today.html?d=2026-12-05" class="active" id="navToday">🆕 Tap新游日历</a>
@@ -467,13 +468,30 @@ function setupDates(){
   setupSess();
 }
 
-let VER = '20261205143010';
+let VER = '20261205150707';
+// 数据优先走 jsDelivr（固定 commit），失败回退同源。
+// 2026-12-05 加：GitHub Pages 同源经常被限速到几百 B/s，today_index.json 能卡 36 秒，
+// 页面就永远停在「加载中…」。CDN 命中是 1~2 秒。
+var CDN_BASES = (window.__CDN_BASES__ || []).slice(0);
+function fetchJSON(path){
+  var urls = CDN_BASES.map(function(b){ return b + path; }).concat([path]);
+  var i = 0;
+  function next(){
+    if(i >= urls.length) return Promise.reject(new Error('数据源均不可用'));
+    var u = urls[i++];
+    var sep = u.indexOf('?') >= 0 ? '&' : '?';
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tid = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(_){} }, 6000) : 0;
+    return fetch(u + sep + '_=' + Date.now(), {cache:'no-store', signal: ctrl ? ctrl.signal : undefined})
+      .then(function(r){ if(tid) clearTimeout(tid); if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
+            function(e){ if(tid) clearTimeout(tid); throw e; })
+      .catch(function(){ return next(); });
+  }
+  return next();
+}
 async function loadData(bust){
   try{
-    const v = bust || VER;
-    const r = await fetch(`data/${curDate}/taptap_today_${curSess}.json?v=${v}`, {cache:'no-cache'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const j = await r.json();
+    const j = await fetchJSON(`data/${curDate}/taptap_today_${curSess}.json`);
     DATA = j.items || [];
     const slabel = curSess==='pm' ? '下午' : '上午';
     $('#meta').textContent = `${curDate} ${slabel} · 共 ${DATA.length} 款`;
@@ -500,8 +518,8 @@ $('#refresh').onclick = refreshData;
   try{ $('#navDash').href = `index.html?d=${date}`; }catch(e){}
   // 载入日期索引 -> 初始化选择器
   try{
-    const ir = await fetch(`today_index.json?v=${VER}`, {cache:'no-cache'});
-    if(ir.ok){ const ij = await ir.json(); INDEX = ij.dates || []; META = ij.meta || {}; }
+    const ij = await fetchJSON('today_index.json');
+    INDEX = ij.dates || []; META = ij.meta || {};
   }catch(e){}
   if(!INDEX.includes(date)) INDEX = [...new Set([...INDEX, date])].sort();
   // 若当前日期没有请求的时段，回退到可用时段(优先下午=最新)
