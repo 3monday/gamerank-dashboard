@@ -318,7 +318,7 @@ body.theme-graphite .chip.on[data-cat]{background:linear-gradient(180deg,#37e3cd
 </script>
 </head>
 <body>
-<script>window.__CDN_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@3f888b2514ef6dc3fec6d0fe1bb4d04a63b477ad/"];</script>
+<script>window.__CDN_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@54f756b8d2afc35d83c6801e3cd61c55df2a6daa/"];</script>
 <div class="topnav">
   <a href="index.html?d=2026-12-14" id="navDash">📊 预约榜</a>
   <a href="today.html?d=2026-12-14" id="navToday">🆕 Tap新游日历</a>
@@ -481,7 +481,7 @@ function setupDates(){
   }
 }
 
-let VER = '20261214102010';
+let VER = '20261214163009';
 // 数据优先走 jsDelivr（固定 commit），失败回退同源。
 // 2026-12-05 加：GitHub Pages 同源被限速时 hb_index.json 也会卡住，页面停在「加载中…」。
 var CDN_BASES = (window.__CDN_BASES__ || []).slice(0);
@@ -553,6 +553,8 @@ async function loadData(){
   function applyTheme(key){
     document.body.classList.remove('theme-paper','theme-graphite');
     if(key && key!=='deep') document.body.classList.add('theme-'+key);
+    /* 可选钩子：页面自己的颜色跟随主题（cross 页平台线色用，其他页没有就跳过） */
+    try{ if(window.__applyThemeHook) window.__applyThemeHook(key||'deep'); }catch(e){}
     var meta=THEMES.filter(function(t){return t.key===key})[0]||THEMES[0];
     var nm=document.getElementById('themeName');
     if(nm) nm.textContent=meta.name;
