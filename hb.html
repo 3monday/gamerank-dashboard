@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>好游快爆 精选日历 · 2026-12-18</title>
+<title>好游快爆 精选日历 · 2026-12-19</title>
 <style>
 
   :root{
@@ -80,6 +80,7 @@
   .score{font-size:12.5px;color:#fbbf24;font-weight:800}
   .score.na{color:var(--tx3);font-weight:500;font-size:11.5px}
   .top{position:absolute;top:0;right:0;background:linear-gradient(90deg,#ff5f6d,#ff2d55);color:#fff;font-size:9.5px;font-weight:800;padding:3px 9px;border-bottom-left-radius:10px;letter-spacing:.5px}
+  .top.big{background:linear-gradient(90deg,#a97ef5,#8a5ce6)}
   .empty{padding:60px;text-align:center;color:var(--tx3);font-size:14px;grid-column:1/-1}
   .foot{margin-top:26px;color:var(--tx3);font-size:11.5px;text-align:center;line-height:1.9}
   /* 日期选择条 */
@@ -318,14 +319,14 @@ body.theme-graphite .chip.on[data-cat]{background:linear-gradient(180deg,#37e3cd
 </script>
 </head>
 <body>
-<script>window.__CDN_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@1add4a3d71ff27ffba4bd61bac26a86a1b31e444/"];</script>
+<script>window.__CDN_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@e9aab42bcac13db0ed49438e39f258141a96eccc/"];</script>
 <div class="topnav">
-  <a href="index.html?d=2026-12-18" id="navDash">📊 预约榜</a>
-  <a href="today.html?d=2026-12-18" id="navToday">🆕 Tap新游日历</a>
-  <a href="cross.html?d=2026-12-18" id="navCross">🔀 跨平台对比</a>
-  <a href="hb.html?d=2026-12-18" class="active" id="navHb">🎯 快爆精选</a>
+  <a href="index.html?d=2026-12-19" id="navDash">📊 预约榜</a>
+  <a href="today.html?d=2026-12-19" id="navToday">🆕 Tap新游日历</a>
+  <a href="cross.html?d=2026-12-19" id="navCross">🔀 跨平台对比</a>
+  <a href="hb.html?d=2026-12-19" class="active" id="navHb">🎯 快爆精选</a>
   <span class="navsp"></span>
-  <span class="navdate">2026-12-18</span>
+  <span class="navdate">2026-12-19</span>
 </div>
 <div class="wrap">
   <div class="datebar">
@@ -481,7 +482,7 @@ function setupDates(){
   }
 }
 
-let VER = '20261218163051';
+let VER = '20261219102027';
 // 数据优先走 jsDelivr（固定 commit），失败回退同源。
 // 2026-12-05 加：GitHub Pages 同源被限速时 hb_index.json 也会卡住，页面停在「加载中…」。
 var CDN_BASES = (window.__CDN_BASES__ || []).slice(0);
@@ -530,7 +531,7 @@ async function loadData(){
 
 (async function(){
   const q = new URLSearchParams(location.search);
-  curDate = q.get('d') || '2026-12-18';
+  curDate = q.get('d') || '2026-12-19';
   try{ $('#navDash').href = `index.html?d=${curDate}`; }catch(e){}
   try{ $('#navToday').href = `today.html?d=${curDate}`; }catch(e){}
   try{
