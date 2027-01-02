@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>好游快爆 精选日历 · 2027-01-01</title>
+<title>好游快爆 精选日历 · 2027-01-02</title>
 <style>
 
   :root{
@@ -319,14 +319,14 @@ body.theme-graphite .chip.on[data-cat]{background:linear-gradient(180deg,#37e3cd
 </script>
 </head>
 <body>
-<script>window.__CDN_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@00a5d4994a430f47f0843d463524f23cf58022fb/"];</script>
+<script>window.__CDN_BASES__ = ["https://gcore.jsdelivr.net/gh/3monday/gamerank-dashboard@cca3b568fdb9712443fe328271bf85641fe89913/"];</script>
 <div class="topnav">
-  <a href="index.html?d=2027-01-01" id="navDash">📊 预约榜</a>
-  <a href="today.html?d=2027-01-01" id="navToday">🆕 Tap新游日历</a>
-  <a href="cross.html?d=2027-01-01" id="navCross">🔀 跨平台对比</a>
-  <a href="hb.html?d=2027-01-01" class="active" id="navHb">🎯 快爆精选</a>
+  <a href="index.html?d=2027-01-02" id="navDash">📊 预约榜</a>
+  <a href="today.html?d=2027-01-02" id="navToday">🆕 Tap新游日历</a>
+  <a href="cross.html?d=2027-01-02" id="navCross">🔀 跨平台对比</a>
+  <a href="hb.html?d=2027-01-02" class="active" id="navHb">🎯 快爆精选</a>
   <span class="navsp"></span>
-  <span class="navdate">2027-01-01</span>
+  <span class="navdate">2027-01-02</span>
 </div>
 <div class="wrap">
   <div class="datebar">
@@ -482,7 +482,7 @@ function setupDates(){
   }
 }
 
-let VER = '20270101163020';
+let VER = '20270102102021';
 // 数据优先走 jsDelivr（固定 commit），失败回退同源。
 // 2026-12-05 加：GitHub Pages 同源被限速时 hb_index.json 也会卡住，页面停在「加载中…」。
 var CDN_BASES = (window.__CDN_BASES__ || []).slice(0);
@@ -531,7 +531,7 @@ async function loadData(){
 
 (async function(){
   const q = new URLSearchParams(location.search);
-  curDate = q.get('d') || '2027-01-01';
+  curDate = q.get('d') || '2027-01-02';
   try{ $('#navDash').href = `index.html?d=${curDate}`; }catch(e){}
   try{ $('#navToday').href = `today.html?d=${curDate}`; }catch(e){}
   try{
